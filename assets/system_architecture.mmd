@@ -1,0 +1,50 @@
+flowchart LR
+    %% ---------- Inputs ----------
+    U[User Preferences]
+    C[(Song Catalog CSV)]
+
+    %% ---------- Core system ----------
+    subgraph CORE[Recommender Core]
+        N[Normalize Profile]
+        L[Load Song Features]
+        S[Score Songs]
+        D[Rank + Diversify]
+        R[Top-K Results + Explanations]
+        N --> S
+        L --> S
+        S --> D --> R
+    end
+
+    %% ---------- Reliability ----------
+    subgraph REL[Reliability & Guardrails]
+        E[Evaluate Output Quality<br/>genre/mood hit rate,<br/>energy error, confidence]
+        W[Confidence + Warning Flags]
+        E --> W
+    end
+
+    %% ---------- Human loop ----------
+    subgraph HIL[Human-in-the-Loop]
+        H[Human Review]
+        T[Tune Weights & Profiles]
+        H --> T
+    end
+
+    %% ---------- Main flow ----------
+    U --> N
+    C --> L
+    R --> E
+    W --> H
+    T -. update scoring config .-> S
+
+    %% ---------- Visual styles ----------
+    classDef input fill:#eaf4ff,stroke:#3b82f6,stroke-width:1px,color:#0f172a
+    classDef core fill:#eefcf3,stroke:#22c55e,stroke-width:1px,color:#052e16
+    classDef eval fill:#fff7ed,stroke:#f97316,stroke-width:1px,color:#431407
+    classDef human fill:#f5f3ff,stroke:#8b5cf6,stroke-width:1px,color:#2e1065
+    classDef data fill:#f8fafc,stroke:#64748b,stroke-width:1px,color:#0f172a
+
+    class U input
+    class C data
+    class N,L,S,D,R core
+    class E,W eval
+    class H,T human

@@ -10,6 +10,7 @@ You will implement the functions in recommender.py:
 """
 
 from src.recommender import load_songs, recommend_songs, SCORING_MODES
+from src.evaluation import evaluate_recommendations
 
 
 def _print_table(rows: list[list[str]]) -> None:
@@ -106,6 +107,17 @@ def main() -> None:
                     ]
                 )
             _print_table(table)
+            report = evaluate_recommendations(user_prefs, recommendations)
+            print(
+                "Reliability: "
+                f"confidence={report['confidence']:.2f}, "
+                f"genre_hit_rate={report['genre_hit_rate']:.2f}, "
+                f"mood_hit_rate={report['mood_hit_rate']:.2f}, "
+                f"avg_energy_error={report['avg_energy_error']:.2f}, "
+                f"unique_genres={report['unique_genres']}"
+            )
+            if report["warnings"]:
+                print("Warnings: " + "; ".join(report["warnings"]))
             print()
 
 

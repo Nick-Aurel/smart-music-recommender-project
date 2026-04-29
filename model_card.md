@@ -105,14 +105,29 @@ Prompts:
 - What surprised you  
 - Any simple tests or comparisons you ran  
 
-No need for numeric metrics unless you created some.
+I evaluated the recommender by running multiple user profiles and checking whether the top results matched the intended vibe. I also integrated a lightweight evaluator into the main app run (`src/evaluation.py`), so each run reports reliability signals automatically:
 
-I evaluated the recommender by running multiple user profiles and checking whether the top results matched the intended vibe:
+- **genre hit rate**: fraction of top-k recommendations that match requested genre
+- **mood hit rate**: fraction of top-k recommendations that match requested mood
+- **average energy error**: mean absolute difference from target energy
+- **confidence score (0-1)**: combined heuristic based on categorical matches + energy alignment
+- **warnings**: automatic flags when there are no genre/mood hits, weak energy alignment, or low genre diversity
 
 - **High-energy pop (happy)**: a pop/happy track ranked first, followed by other high-energy non-acoustic songs.
 - **Chill lofi (focused, likes acoustic)**: lofi tracks and high-acousticness tracks were boosted as expected.
 - **Intense rock**: the rock/intense track ranked first, but other very high-energy tracks also appeared, showing that energy can dominate when genre/mood matches are rare.
 - **Edge cases** (conflicting or sparse preferences): when a mood was missing from the catalog (“sad”), the system mostly ignored mood and relied on genre/energy, which exposed the dependence on available labels.
+
+Example interpretation from these runs:
+
+- Typical well-aligned profiles produced higher confidence and lower average energy error.
+- Profiles with missing labels (for example, a mood not represented in the catalog) produced warnings and lower mood hit rate.
+
+Observed metrics from a recent `python -m src.main` run:
+
+- **High-Energy Pop (balanced):** confidence `0.59`, genre hit rate `0.40`, mood hit rate `0.40`, average energy error `0.07`, unique genres `4`
+- **Chill Lofi (balanced):** confidence `0.63`, genre hit rate `0.60`, mood hit rate `0.20`, average energy error `0.04`, unique genres `3`
+- **Sparse prefs (energy only):** confidence `0.62`, genre hit rate `0.00`, mood hit rate `0.00`, average energy error `0.09`, unique genres `5`
 
 ---
 
@@ -130,7 +145,7 @@ Prompts:
 If I had more time, I would:
 
 - Add support for **multiple numeric preferences** (valence/danceability ranges) and allow users to weight what matters most.
-- Add a diversity rule so the top \(k\) is not overly dominated by one feature (like energy) or one artist/genre.
+- Tune the current diversity penalty and confidence heuristic using a larger benchmark set.
 - Improve explanations by showing a short per-feature breakdown and highlighting when a preference could not be satisfied (e.g., “no songs labeled ‘sad’ in the catalog”).
 
 ---
